@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII social discovery profile visible to nearby signed-in users when discoverable is true.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the profile owner." },
+        "displayName": { "type": "string", "description": "Public display name (1-40 chars)." },
+        "ageRange": { "type": "string", "description": "18+ age bracket label." },
+        "bio": { "type": "string", "description": "Short profile bio (max 240 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL." },
+        "interests": { "type": "array", "description": "Up to 8 interest tags." },
+        "latitude": { "type": "number", "description": "Latitude coordinate (fuzzed when locationApprox is true)." },
+        "longitude": { "type": "number", "description": "Longitude coordinate (fuzzed when locationApprox is true)." },
+        "locationApprox": { "type": "boolean", "description": "Whether displayed coordinates are fuzzed for privacy." },
+        "discoverable": { "type": "boolean", "description": "Opt-in discovery visibility toggle." },
+        "onlineStatus": { "type": "string", "enum": ["online", "away", "offline"] },
+        "role": { "type": "string", "enum": ["USER", "MODERATOR", "ADMIN"] },
+        "tier": { "type": "string", "enum": ["FREE", "PLUS", "PRO"] },
+        "referralCode": { "type": "string", "description": "Unique referral code for sharing." },
+        "verifiedBadge": { "type": "boolean", "description": "Admin-assigned verification badge." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "ageRange", "bio", "interests", "latitude", "longitude", "locationApprox", "discoverable", "onlineStatus", "role", "tier", "referralCode", "verifiedBadge", "createdAt", "updatedAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private PII, security settings (2FA, biometric), notification prefs, subscription state, and locale.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "twoFactorEnabled": { "type": "boolean" },
+        "totpSecret": { "type": "string" },
+        "biometricEnabled": { "type": "boolean" },
+        "referredByCode": { "type": "string" },
+        "referralCount": { "type": "integer" },
+        "bonusDays": { "type": "integer" },
+        "tier": { "type": "string", "enum": ["FREE", "PLUS", "PRO"] },
+        "subscriptionStatus": { "type": "string", "enum": ["active", "trial", "inactive"] },
+        "stripeCustomerRef": { "type": "string" },
+        "notifMessages": { "type": "boolean" },
+        "notifNearby": { "type": "boolean" },
+        "notifCalls": { "type": "boolean" },
+        "notifSecurity": { "type": "boolean" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["es", "en"] },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "DARK", "LIGHT"] },
+        "autoBackupEnabled": { "type": "boolean" },
+        "apiBaseUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "twoFactorEnabled", "biometricEnabled", "referralCount", "bonusDays", "tier", "subscriptionStatus", "notifMessages", "notifNearby", "notifCalls", "notifSecurity", "quietHoursEnabled", "language", "themeMode", "autoBackupEnabled", "createdAt", "updatedAt"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Snapshot backup record stored inside the user's private subcollection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "source": { "type": "string", "enum": ["manual", "auto"] },
+        "checksumSha256": { "type": "string" },
+        "itemCount": { "type": "integer" },
+        "sizeBytes": { "type": "integer" },
+        "payloadJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "source", "checksumSha256", "itemCount", "sizeBytes", "payloadJson", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Personal notification log record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string", "enum": ["message", "nearby", "call", "security", "system"] },
+        "unread": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "category", "unread", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private E2EE conversation thread shared by two members.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "peerNames": { "type": "object" },
+        "safetyFingerprint": { "type": "string" },
+        "lastMessageLabel": { "type": "string" },
+        "lastSenderUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "title", "peerNames", "safetyFingerprint", "lastMessageLabel", "lastSenderUid", "createdAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "AES-256-GCM encrypted message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "ciphertext": { "type": "string" },
+        "iv": { "type": "string" },
+        "keyFingerprint": { "type": "string" },
+        "msgType": { "type": "string", "enum": ["text", "wave", "location", "call_invite"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "memberUids", "ciphertext", "iv", "keyFingerprint", "msgType", "createdAt"]
+    },
+    "VideoRoom": {
+      "title": "VideoRoom",
+      "description": "Multi-user encrypted video call room metadata and active participants.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "roomName": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "e2eeFingerprint": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["open", "invite"] },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "maxParticipants": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "roomName", "roomCode", "e2eeFingerprint", "visibility", "status", "participantUids", "participantNames", "maxParticipants", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Tracks referral redemptions between users.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "referrerUid": { "type": "string" },
+        "referredUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["redeemed", "rewarded"] },
+        "bonusDays": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "referrerUid", "referredUid", "status", "bonusDays", "createdAt"]
+    },
+    "ReferralCodeLookup": {
+      "title": "ReferralCodeLookup",
+      "description": "Single-document lookup mapping referral code to owner UID.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "code", "createdAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Authoritative admin role record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only security and operational audit event.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "action": { "type": "string" },
+        "target": { "type": "string" },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "detail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "target", "severity", "detail", "createdAt"]
+    },
+    "ModerationReport": {
+      "title": "ModerationReport",
+      "description": "User safety report reviewed by administrators.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "reason": { "type": "string", "enum": ["spam", "harassment", "impersonation", "safety", "other"] },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetUid", "reason", "note", "status", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global operational settings controlled by admins.",
+      "type": "object",
+      "properties": {
+        "maintenanceMode": { "type": "boolean" },
+        "signupsEnabled": { "type": "boolean" },
+        "minAppVersion": { "type": "string" },
+        "stripeLiveEnabled": { "type": "boolean" },
+        "defaultRadiusKm": { "type": "integer" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["maintenanceMode", "signupsEnabled", "minAppVersion", "stripeLiveEnabled", "defaultRadiusKm", "updatedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Nearby discovery profiles (no PII)." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/PrivateUser" }, "description": "Private user PII, 2FA, biometric, subscription, and prefs." },
+    "/users/{userId}/backups/{backupId}": { "schema": { "$ref": "#/entities/CloudBackup" }, "description": "Per-user cloud backup snapshots." },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "Per-user notification inbox." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private E2EE conversation threads." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/EncryptedMessage" }, "description": "Encrypted chat messages with denormalized memberUids." },
+    "/video_rooms/{roomId}": { "schema": { "$ref": "#/entities/VideoRoom" }, "description": "Multi-user encrypted video rooms." },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/ReferralRecord" }, "description": "Referral redemptions." },
+    "/referral_codes/{code}": { "schema": { "$ref": "#/entities/ReferralCodeLookup" }, "description": "Direct referral code lookup." },
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminMarker" }, "description": "Admin role markers." },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Append-only security & admin audit trail." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/ModerationReport" }, "description": "Moderation reports." },
+    "/platform_config/{configId}": { "schema": { "$ref": "#/entities/PlatformConfig" }, "description": "Global platform configuration." }
+  }
+}

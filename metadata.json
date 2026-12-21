@@ -1,0 +1,6 @@
+{
+  "name": "Pulso",
+  "description": "Red social de encuentros cercanos con geolocalización, chat privado cifrado, videollamadas, suscripciones, analíticas y panel de administración en tiempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
